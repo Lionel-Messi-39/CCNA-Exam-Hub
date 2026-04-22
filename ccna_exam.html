@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>امتحان CCNA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap');
+
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#222; --main:#0a9396;
+}
+.dark{--bg:#121212;--card:#1e1e1e;--text:#f1f1f1;}
+
+body{font-family:Cairo; background:var(--bg); margin:0; color:var(--text);}
+header{background:#005f73; color:white; padding:20px; text-align:center; position:relative;}
+header h1{font-size:40px; margin:0;}
+header p{margin-top:5px;}
+#darkBtn{position:absolute;right:15px;top:15px;padding:8px;border:none;border-radius:20px;background:#0a9396;color:white; cursor:pointer;}
+#progress{height:8px;background:#ccc;}
+#bar{height:8px;width:0%;background:#0a9396;}
+#timer{background:#e9ecef;padding:6px 12px;border-radius:6px;font-weight:bold;display:inline-block; margin-bottom:10px;}
+.dark #timer{background:#2b2b2b; color:#f1f1f1;}
+section{max-width:900px;margin:20px auto;background:var(--card);padding:20px;border-radius:10px;}
+input#student,input#reg{width:100%; padding:14px; margin:6px 0; font-size:18px; border-radius:6px; border:1px solid #ccc;}
+button{background:var(--main); color:white; border:none; padding:10px 18px; border-radius:6px; cursor:pointer;}
+button:hover{background:#0a7b82;}
+label{
+  display:flex;
+  align-items:center;
+  background:#e9ecef;
+  padding:8px 12px;
+  margin:6px 0;
+  border-radius:6px;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.2s;
+}
+label:hover{background:#c7e5e7;}
+label input[type="radio"]{margin-left:10px; transform:scale(1.2);}
+.dark label{background:#2b2b2b;}
+.dark label:hover{background:#3a3a3a;}
+.question{display:none;}
+.question.show-answer label.correct{
+  background:#b4f2b4 !important;
+  font-size:18px;
+  font-weight:bold;
+}
+.question.show-answer label.wrong{
+  background:#f2b4b4 !important;
+  font-size:18px;
+  font-weight:bold;
+}
+footer{text-align:center;color:#777;padding:15px;}
+@media(max-width:600px){
+  header h1{font-size:30px;}
+  label{font-size:14px; padding:6px 10px;}
+  input#student,input#reg{font-size:16px;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="progress"><div id="bar"></div></div>
+
+<header>
+<img src="ccna.png" alt="CCNA" style="
+max-width:160px;
+margin-top:15px;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,.3);
+">
+<button id="darkBtn" onclick="toggleDark()">🌙</button>
+<h1>✦ امتحان CCNA ✦</h1>
+<p>إدارة وأمن الشبكات المعلوماتية</p>
+</header>
+
+<section id="start">
+<input id="student" placeholder="اسم الطالب">
+<input id="reg" type="number" placeholder="رقم التسجيل">
+<button id="startBtn">بدء الامتحان</button>
+</section>
+
+<section id="exam" style="display:none">
+<div id="timer">الوقت المتبقي: 20:00</div>
+<div id="questionsContainer"></div>
+<br>
+<button onclick="prev()">السابق</button>
+<button onclick="next()">التالي</button>
+<button onclick="finish()">إنهاء</button>
+<div id="result"></div>
+</section>
+
+<footer>© 2026 – Ghemima Abdenoour</footer>
+
+<script>const questionsData = [
+["ما الهدف الأساسي من الشبكات؟",
+["مشاركة الموارد","تشغيل الألعاب","تبادل المعلومات","زيادة سرعة الجهاز"],
+[0,2]],
+
+["أي جهاز يُستخدم لربط أجهزة داخل LAN؟",
+["Router","Switch","Modem","Firewall"],
+[0,1]],
+
+["ما وظيفة عنوان IP؟",
+["تحديد الجهاز","تحديد الموقع","اسم المستخدم","كلمة المرور"],
+[0,1]],
+
+["أي طبقات تنتمي لنموذج OSI؟",
+["Physical","Network","Application","Security"],
+[0,2]],
+
+["كم عدد طبقات OSI؟",
+["5","6","7","8"],
+[2,3]],
+
+["وظائف الراوتر؟",
+["توجيه البيانات","ربط الشبكات","تخزين الملفات","تشغيل البرامج"],
+[0,1]],
+
+["بروتوكولات الويب؟",
+["HTTP","FTP","SMTP","HTML"],
+[0,1]],
+
+["وظائف الجدار الناري Firewall؟",
+["الحماية","فلترة البيانات","تسريع الإنترنت","حذف الفيروسات"],
+[0,1]],
+
+["ما هو VLAN؟",
+["شبكة افتراضية","تقسيم منطقي","كابل","جهاز"],
+[0,1]],
+
+["بروتوكولات البريد الإلكتروني؟",
+["SMTP","POP3","HTTP","FTP"],
+[0,1]],
+
+["ما فائدة Subnetting؟",
+["تقسيم الشبكة","توفير العناوين","زيادة السرعة","حذف الأجهزة"],
+[0,1]],
+
+["العنوان الفيزيائي هو؟",
+["IP","MAC","DNS","URL"],
+[1,2]],
+
+["ما وظيفة DHCP؟",
+["توزيع IP","إدارة الشبكة","تشفير البيانات","توجيه الحزم"],
+[0,1]],
+
+["تقنيات الشبكات اللاسلكية؟",
+["Wi-Fi","Bluetooth","Fiber","UTP"],
+[0,1]],
+
+["ما وظيفة NAT؟",
+["ترجمة العناوين","إخفاء IP","تشفير","تسريع الشبكة"],
+[0,1]],
+
+["أي طبقة مسؤولة عن التشفير؟",
+["Presentation","Session","Transport","Network"],
+[0,1]],
+
+["بروتوكولات إدارة الشبكات؟",
+["SNMP","ICMP","HTTP","FTP"],
+[0,1]],
+
+["أنواع الشبكات؟",
+["LAN","WAN","USB","HDMI"],
+[0,1]],
+
+["إجراءات أمن الشبكات؟",
+["تحديث النظام","كلمات مرور قوية","فتح المنافذ","إلغاء الجدار الناري"],
+[0,1]],
+
+["أهداف أمن المعلومات؟",
+["السرية","السلامة","السرعة","التوافر"],
+[0,1]]
+];
+
+let current=0,score=0, time=20*60, timerInterval;
+const container=document.getElementById("questionsContainer");
+
+// إنشاء الأسئلة ديناميكياً
+questionsData.forEach((q,i)=>{
+  const div=document.createElement("div");
+  div.className="question";
+  div.dataset.answer=q[2];
+  let html=`<h3>${i+1}. ${q[0]}</h3>`;
+  q[1].forEach((op,j)=>{
+    html+=`<label><input type="radio" name="q${i}">${op}</label>`;
+  });
+  div.innerHTML=html;
+  container.appendChild(div);
+});
+
+const qs=document.querySelectorAll(".question");
+
+function startTimer(){
+ timerInterval = setInterval(()=>{
+   let min=Math.floor(time/60);
+   let sec=time%60;
+   if(sec<10) sec="0"+sec;
+   document.getElementById("timer").innerText=`الوقت المتبقي: ${min}:${sec}`;
+   if(time<=0){
+     clearInterval(timerInterval);
+     finish();
+     alert("انتهى الوقت! سيتم إنهاء الامتحان.");
+   }
+   time--;
+ },1000);
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>{
+ if(!student.value||!reg.value){alert("أدخل البيانات"); return;}
+ document.getElementById("start").style.display="none";
+ document.getElementById("exam").style.display="block";
+ show(0);
+ update();
+ startTimer();
+});
+
+function show(i){qs.forEach(q=>q.style.display="none"); qs[i].style.display="block";}
+function next(){if(current<qs.length-1){current++;show(current);update();}}
+function prev(){if(current>0){current--;show(current);update();}}
+function update(){document.getElementById("bar").style.width=((current+1)/qs.length*100)+"%";}
+function finish(){
+ clearInterval(timerInterval);
+ score=0;
+ qs.forEach((q,i)=>{
+   const inputs = q.querySelectorAll("input");
+   const correct = parseInt(q.dataset.answer);
+   q.classList.add("show-answer");
+   inputs.forEach((inp,j)=>{
+     if(j===correct) inp.parentElement.classList.add("correct");
+     else if(inp.checked && j!==correct) inp.parentElement.classList.add("wrong");
+   });
+   if(inputs[correct].checked) score++;
+ });
+ document.getElementById("result").innerHTML=`النتيجة: ${score}/20<br>${score>=10?"✅ ناجح":"❌ راسب"}`;
+}
+function toggleDark(){document.body.classList.toggle("dark");}
+</script>
+
+</body>
+</html>
